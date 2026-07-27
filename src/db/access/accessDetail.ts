@@ -1,0 +1,170 @@
+import type { iSearchPaggination } from '#/data/interface'
+import { createServerFn } from '@tanstack/react-start'
+import { db } from '#/db'
+import { asc, eq, ilike, sql, or, desc, count } from 'drizzle-orm'
+import { churchAccess, churchAccessDetail, churchAccessList } from '../schema'
+import type { iUpsertAccessDetail } from '#/data/interface/access'
+// import { broadcastToAll } from '#/lib/sse-registry'
+
+// get AccessDetail - get AccessDetail for combo box
+export const getAccessDetail = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const fnName = 'getAccessDetail'
+    try {
+      const result = await db
+        .select({
+          id: churchAccessDetail.id,
+          name: churchAccessDetail.name,
+          description: churchAccessDetail.description,
+        })
+        .from(churchAccessDetail)
+        .orderBy(asc(churchAccessDetail.id))
+      return { success: true, data: result, error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`GET ${fnName} Error: `, message)
+      return { success: false, data: [], error: message }
+    }
+  },
+)
+
+// get AccessDetail group - get AccessDetail for table view
+export const getAccessDetailGroup = createServerFn({ method: 'GET' })
+  .validator((data: iSearchPaggination) => data)
+  .handler(async ({ data }) => {
+    const fnName = 'getAccessDetailGroup'
+    try {
+      const offSet = (data.page - 1) * data.limit
+      const whereCondition = or(
+        or(
+          ilike(churchAccessDetail.name, `%${data.search || ''}%`),
+          ilike(churchAccessDetail.description, `%${data.search || ''}%`),
+          !isNaN(Number(data.search)) && data.search !== ''
+            ? eq(churchAccessDetail.id, Number(data.search))
+            : undefined,
+        ),
+      )
+      const [result, totalResult] = await Promise.all([
+        db
+          .select({
+            id: churchAccessDetail.id,
+            name: churchAccessDetail.name,
+            description: churchAccessDetail.description,
+            pseudoCode: churchAccessDetail.pseudoCode,
+            createAt: sql<string>`TO_CHAR(${churchAccessDetail.createAt}, 'DD Month YYY HH24:MI)`,
+          })
+          .from(churchAccessDetail)
+          .where(whereCondition)
+          .orderBy(desc(churchAccessDetail.id))
+          .limit(data.limit)
+          .offset(offSet),
+
+        db
+          .select({ total: count() })
+          .from(churchAccessDetail)
+          .where(whereCondition),
+      ])
+      return {
+        success: true,
+        data: result,
+        total: totalResult[0]?.total ?? 0,
+        error: null,
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`GET ${fnName} Error: `, message)
+      return { success: false, data: [], total: 0, error: message }
+    }
+  })
+
+// upsert AccessDetail
+export const upertAccessDetail = createServerFn({ method: 'POST' })
+  .validator((data: iUpsertAccessDetail) => data)
+  .handler(async ({ data }) => {
+    const fnName = 'upertAccessDetail'
+    try {
+      const result = await db
+        .insert(churchAccessDetail)
+        .values({
+          name: data.name,
+          fnName: data.fnName,
+          description: data.description,
+          pseudoCode: data.pseudoCode,
+        })
+        .onConflictDoUpdate({
+          target: [churchAccessDetail.fnName, churchAccessDetail.name],
+          set: {
+            name: data.name,
+            description: data.description,
+            pseudoCode: data.pseudoCode,
+          },
+        })
+        .returning({
+          id: churchAccessDetail.id,
+          name: churchAccessDetail.name,
+          fnName: churchAccessDetail.fnName,
+          description: churchAccessDetail.description,
+        })
+      return {
+        success: true,
+        data: result,
+        error: null,
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`POST ${fnName} Error: `, message)
+      return { success: false, data: [], error: message }
+    }
+  })
+
+// get AccessDetail realation - it for check who use this AccessDetail, result is show who use this AccessDetail on Access,
+export const getRelationAccessDetail = createServerFn({ method: 'GET' })
+  .validator((data: number) => data)
+  .handler(async ({ data: accessDetailId }) => {
+    const fnName = 'getRelationAccessDetail'
+    try {
+      const whereCondition = eq(churchAccessList.accessDetail, accessDetailId)
+      const [result, totalResult] = await Promise.all([
+        db
+          .select({
+            id: churchAccessList.id,
+            accessId: churchAccessList.access,
+            accessName: churchAccess.name,
+          })
+          .from(churchAccessList)
+          .leftJoin(churchAccess, eq(churchAccessList.access, churchAccess.id))
+          .where(whereCondition),
+        db
+          .select({ total: count() })
+          .from(churchAccessList)
+          .where(whereCondition),
+      ])
+      return {
+        success: true,
+        data: result,
+        total: totalResult[0]?.total ?? 0,
+        error: null,
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`GET ${fnName} Error: `, message)
+      return { success: false, data: [], total: 0, error: message }
+    }
+  })
+
+// delete AccessDetail - permanen delete AccessDetail
+export const deleteAccessDetail = createServerFn({ method: 'POST' })
+  .validator((data: number) => data)
+  .handler(async ({ data }) => {
+    const fnName = 'deleteAccessDetail'
+    try {
+      const result = await db
+        .delete(churchAccessDetail)
+        .where(eq(churchAccessDetail.id, data))
+      return { success: true, data: result, error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`DEL ${fnName} Error: `, message)
+      return { success: false, data: [], error: message }
+    }
+  })
