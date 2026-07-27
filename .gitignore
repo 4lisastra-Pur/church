@@ -9,5 +9,6 @@ dist-ssr
 .wrangler
 .output
 .vinxi
+src/data/fnDetailList.ts
 __unconfig*
 todos.json
