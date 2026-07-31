@@ -10,6 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccessIndexRouteImport } from './routes/access/index'
+import { Route as AccessAccess_detailRouteImport } from './routes/access/access_detail'
+import { Route as UserIndexRouteImport } from './routes/user/index'
+import { Route as UserUser_manajementRouteImport } from './routes/user/user_manajement'
+import { Route as AccessAccess_manajementIndexRouteImport } from './routes/access/access_manajement/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -17,6 +22,32 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccessIndexRoute = AccessIndexRouteImport.update({
+  id: '/access/',
+  path: '/access/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessAccess_detailRoute = AccessAccess_detailRouteImport.update({
+  id: '/access/access_detail',
+  path: '/access/access_detail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UserIndexRoute = UserIndexRouteImport.update({
+  id: '/user/',
+  path: '/user/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UserUser_manajementRoute = UserUser_manajementRouteImport.update({
+  id: '/user/user_manajement',
+  path: '/user/user_manajement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessAccess_manajementIndexRoute =
+  AccessAccess_manajementIndexRouteImport.update({
+    id: '/access/access_manajement/',
+    path: '/access/access_manajement/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -25,28 +56,70 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/access/access_detail': typeof AccessAccess_detailRoute
+  '/user/user_manajement': typeof UserUser_manajementRoute
+  '/access/': typeof AccessIndexRoute
+  '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/access/access_manajement/': typeof AccessAccess_manajementIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/access/access_detail': typeof AccessAccess_detailRoute
+  '/user/user_manajement': typeof UserUser_manajementRoute
+  '/access': typeof AccessIndexRoute
+  '/user': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/access/access_manajement': typeof AccessAccess_manajementIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/access/access_detail': typeof AccessAccess_detailRoute
+  '/user/user_manajement': typeof UserUser_manajementRoute
+  '/access/': typeof AccessIndexRoute
+  '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/access/access_manajement/': typeof AccessAccess_manajementIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/access/access_detail'
+    | '/user/user_manajement'
+    | '/access/'
+    | '/user/'
+    | '/api/auth/$'
+    | '/access/access_manajement/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/auth/$'
+  to:
+    | '/'
+    | '/access/access_detail'
+    | '/user/user_manajement'
+    | '/access'
+    | '/user'
+    | '/api/auth/$'
+    | '/access/access_manajement'
+  id:
+    | '__root__'
+    | '/'
+    | '/access/access_detail'
+    | '/user/user_manajement'
+    | '/access/'
+    | '/user/'
+    | '/api/auth/$'
+    | '/access/access_manajement/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccessAccess_detailRoute: typeof AccessAccess_detailRoute
+  UserUser_manajementRoute: typeof UserUser_manajementRoute
+  AccessIndexRoute: typeof AccessIndexRoute
+  UserIndexRoute: typeof UserIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  AccessAccess_manajementIndexRoute: typeof AccessAccess_manajementIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -56,6 +129,41 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/access/': {
+      id: '/access/'
+      path: '/access'
+      fullPath: '/access/'
+      preLoaderRoute: typeof AccessIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/access/access_detail': {
+      id: '/access/access_detail'
+      path: '/access/access_detail'
+      fullPath: '/access/access_detail'
+      preLoaderRoute: typeof AccessAccess_detailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/user/': {
+      id: '/user/'
+      path: '/user'
+      fullPath: '/user/'
+      preLoaderRoute: typeof UserIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/user/user_manajement': {
+      id: '/user/user_manajement'
+      path: '/user/user_manajement'
+      fullPath: '/user/user_manajement'
+      preLoaderRoute: typeof UserUser_manajementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/access/access_manajement/': {
+      id: '/access/access_manajement/'
+      path: '/access/access_manajement'
+      fullPath: '/access/access_manajement/'
+      preLoaderRoute: typeof AccessAccess_manajementIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -70,7 +178,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccessAccess_detailRoute: AccessAccess_detailRoute,
+  UserUser_manajementRoute: UserUser_manajementRoute,
+  AccessIndexRoute: AccessIndexRoute,
+  UserIndexRoute: UserIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  AccessAccess_manajementIndexRoute: AccessAccess_manajementIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

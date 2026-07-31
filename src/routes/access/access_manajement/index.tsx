@@ -1,0 +1,241 @@
+import { PostAccessManajement } from '#/components/page/access/postAccessManajement'
+import { DataTable } from '#/components/page/data-table'
+import { Layout } from '#/components/page/layout'
+import { TablePagination } from '#/components/page/table-pagination'
+import { Toolbar } from '#/components/page/toolbar'
+import type { TabValue } from '#/components/page/toolbar'
+import { Badge } from '#/components/ui/badge'
+import { Button } from '#/components/ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '#/components/ui/tooltip'
+import { getAccessGroup } from '#/db/access/access'
+import { usePostAccessDialog } from '#/hooks/access/usePostAccessDialog'
+import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
+import { useQuery } from '@tanstack/react-query'
+import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import type { ColumnDef } from '@tanstack/react-table'
+import { Pencil } from 'lucide-react'
+import { useMemo, useState } from 'react'
+
+type Data = Awaited<ReturnType<typeof getAccessGroup>>['data'][number]
+
+export const Route = createFileRoute('/access/access_manajement/')({
+  component: RouteComponent,
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      search: (search.search as string) || '',
+      page: Number(search.page) || 1,
+      limit: Number(search.limit) || 10,
+    }
+  },
+})
+
+function RouteComponent() {
+  const navigate = useNavigate()
+  const routeLink1 = '/access/access_manajement/'
+  const routeLink2 = '/access/access_manajement'
+  const searchParams = useSearch({ from: routeLink1 })
+  const [tempSearch, setTempSearch] = useState(searchParams.search)
+  const [activeTab, setActiveTab] = useState<TabValue>('all')
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['getAccessGroup', searchParams],
+    queryFn: () => {
+      return getAccessGroup({ data: searchParams })
+    },
+  })
+
+  const handlePageChange = (newPage: number) => {
+    navigate({
+      to: routeLink2,
+      search: (prev) => ({
+        search: prev.search ?? '',
+        limit: prev.limit ?? 10,
+        page: newPage,
+      }),
+    })
+  }
+
+  const handleLimitChange = (newLimit: string) => {
+    navigate({
+      to: routeLink2,
+      search: (prev) => ({
+        ...prev,
+        search: prev.search ?? '',
+        limit: Number(newLimit),
+        page: 1,
+      }),
+    })
+  }
+
+  // --- Insert Data ---------------------------------------------------------
+  const insertDialog = usePostAccessDialog()
+
+  // --- Table ----------------------------------------------------------------
+  const columns = useMemo<ColumnDef<Data>[]>(
+    () => [
+      {
+        id: 'number',
+        header: 'No.',
+        size: 20,
+        cell: ({ row }) => {
+          return <div>{row.index + 1}</div>
+        },
+      },
+      {
+        id: 'name',
+        header: 'Access',
+        size: 200,
+        cell: ({ row }) => {
+          return (
+            <div>
+              <span className="text-gray-400 text-xs">[{row.original.id}]</span>
+              <span className="font-bold"> {row.original.name}</span>
+            </div>
+          )
+        },
+      },
+      {
+        id: 'description',
+        header: 'description',
+        size: 200,
+        cell: ({ row }) => {
+          return <div>{row.original.description}</div>
+        },
+      },
+      {
+        id: 'active',
+        header: 'Status',
+        size: 80,
+        cell: ({ row }) => {
+          return (
+            <div>
+              {row.original.active ? (
+                <Badge
+                  variant={'secondary'}
+                  className="bg-green-200 text-gray-500"
+                >
+                  Active
+                </Badge>
+              ) : (
+                <Badge variant={'destructive'}>Inactive</Badge>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        id: 'date',
+        header: 'Date',
+        size: 20,
+        cell: ({ row }) => {
+          return (
+            <div className="flex flex-col">
+              <div>
+                <span>Last Create : </span>
+                <span>{row.original.createAt}</span>
+              </div>
+            </div>
+          )
+        },
+      },
+      {
+        id: 'action',
+        header: 'Action',
+        size: 80,
+        cell: ({ row }) => {
+          return (
+            <div className="flex flex-row space-x-2">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button className="bg-yellow-300 hover:bg-yellow-400">
+                    <Pencil />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Edit {row.original.name}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button className="bg-yellow-300 hover:bg-yellow-400">
+                    <Pencil />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>
+                    {row.original.active ? 'Diactive' : 'Active'}{' '}
+                    {row.original.name}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button className="bg-yellow-300 hover:bg-yellow-400">
+                    <Pencil />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>Edit {row.original.name}</TooltipContent>
+              </Tooltip>
+            </div>
+          )
+        },
+      },
+    ],
+    [],
+  )
+
+  const filteredData = useActiveTabFilter(data?.data, activeTab)
+
+  const table = useReactTable({
+    data: filteredData,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    manualPagination: true,
+    pageCount: -1,
+    columnResizeMode: 'onChange',
+    filterFns: { fuzzy: () => true },
+  })
+
+  const totalCount =
+    activeTab === 'all' ? (data?.total ?? 0) : filteredData.length
+  const pageCount = Math.ceil(totalCount / searchParams.limit) || 1
+
+  return (
+    <Layout>
+      <Toolbar
+        searchValue={tempSearch}
+        onSearchChange={setTempSearch}
+        onSearchSubmit={() =>
+          navigate({
+            to: routeLink2,
+            search: (prev) => ({
+              search: tempSearch,
+              limit: prev.limit ?? 10,
+              page: 1,
+            }),
+          })
+        }
+        searchPlaceholder="Search access name or id then ENTER"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        limit={searchParams.limit}
+        onLimitChange={handleLimitChange}
+        onInsert={insertDialog.openInput}
+        insertLabel="Add Access"
+      />
+      <DataTable table={table} isLoading={isLoading} isError={isError} />
+      <TablePagination
+        page={searchParams.page}
+        pageCount={pageCount}
+        total={totalCount}
+        itemLabel="Access"
+        onPageChange={handlePageChange}
+      />
+
+      <PostAccessManajement {...insertDialog} />
+    </Layout>
+  )
+}

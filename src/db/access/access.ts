@@ -58,7 +58,7 @@ export const getAccessGroup = createServerFn({ method: 'GET' })
             id: churchAccess.id,
             name: churchAccess.name,
             description: churchAccess.description,
-            createAt: sql<string>`TO_CHAR(${churchAccess.createAt}, 'DD Month YYY HH24:MI)`,
+            createAt: sql<string>`TO_CHAR(${churchAccess.createAt}, 'DD Month YYYY HH24:MI')`,
             active: churchAccess.active,
           })
           .from(churchAccess)
@@ -102,7 +102,7 @@ export const postAccess = createServerFn({ method: 'POST' })
         })
       return {
         success: true,
-        data: result,
+        data: result[0],
         error: null,
       }
     } catch (error) {
