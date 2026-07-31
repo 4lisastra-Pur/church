@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import {
   asc,
   eq,
@@ -35,6 +35,7 @@ import type {
 export const getService = createServerFn({ method: 'POST' }).handler(
   async () => {
     const fnName = 'getService'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .select({
@@ -53,6 +54,8 @@ export const getService = createServerFn({ method: 'POST' }).handler(
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   },
 )
@@ -61,6 +64,7 @@ export const getServiceGroup = createServerFn({ method: 'GET' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getServiceGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -100,6 +104,8 @@ export const getServiceGroup = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -108,6 +114,7 @@ export const postService = createServerFn({ method: 'POST' })
   .validator((data: iPostService) => data)
   .handler(async ({ data }) => {
     const fnName = 'postService'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchService)
@@ -131,6 +138,8 @@ export const postService = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -139,6 +148,7 @@ export const patchService = createServerFn({ method: 'POST' })
   .validator((data: iPatchService) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchService'
+    const { db, pool } = createDb()
     try {
       const updateData: iVPatchService = {}
       const logDetail: string[] = []
@@ -216,6 +226,8 @@ export const patchService = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -224,6 +236,7 @@ export const disEnableService = createServerFn({ method: 'POST' })
   .validator((data: iDisEnableService) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableService'
+    const { db, pool } = createDb()
     try {
       const updateData = !data.active
 
@@ -278,6 +291,8 @@ export const disEnableService = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -286,6 +301,7 @@ export const getRelationService = createServerFn({ method: 'POST' })
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationService'
+    const { db, pool } = createDb()
     try {
       const whereCondition = eq(churchService.id, data)
       const [result, totalResult] = await Promise.all([
@@ -361,6 +377,8 @@ export const getRelationService = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -369,6 +387,7 @@ export const deleteService = createServerFn({ method: 'POST' })
   .validator((data: iDeleteService) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteService'
+    const { db, pool } = createDb()
     try {
       const transaction = await db.transaction(async (tx) => {
         const deleteResult = await tx
@@ -419,5 +438,7 @@ export const deleteService = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count, and } from 'drizzle-orm'
 import type {
   iDelAccess,
@@ -20,6 +20,7 @@ import {
 // get access - get access for combo box
 export const getAccess = createServerFn({ method: 'GET' }).handler(async () => {
   const fnName = 'getAccess'
+  const { db, pool } = createDb()
   try {
     const result = await db
       .select({
@@ -35,6 +36,8 @@ export const getAccess = createServerFn({ method: 'GET' }).handler(async () => {
     const message = error instanceof Error ? error.message : String(error)
     console.log(`GET ${fnName} Error: `, message)
     return { success: false, data: [], error: message }
+  } finally {
+    await pool.end()
   }
 })
 
@@ -43,6 +46,7 @@ export const getAccessGroup = createServerFn({ method: 'GET' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -79,6 +83,8 @@ export const getAccessGroup = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -87,6 +93,7 @@ export const postAccess = createServerFn({ method: 'POST' })
   .validator((data: iPostAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'postAccess'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchAccess)
@@ -109,6 +116,8 @@ export const postAccess = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -117,6 +126,7 @@ export const patchAccess = createServerFn({ method: 'POST' })
   .validator((data: iPatchAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchAccess'
+    const { db, pool } = createDb()
     try {
       const updateData: iVPatchAccess = {}
       const logDetail: string[] = []
@@ -178,6 +188,8 @@ export const patchAccess = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -186,6 +198,7 @@ export const disEnableAccess = createServerFn({ method: 'POST' })
   .validator((data: iDisEnableAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableAccess'
+    const { db, pool } = createDb()
     try {
       const updateData = !data.active
 
@@ -238,6 +251,8 @@ export const disEnableAccess = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PUT ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -246,6 +261,7 @@ export const getRelationAccess = createServerFn({ method: 'GET' })
   .validator((data: number) => data)
   .handler(async ({ data: accessId }) => {
     const fnName = 'getRelationAccess'
+    const { db, pool } = createDb()
     try {
       const whereCondition = eq(churchAccessUser.access, accessId)
       const [result, totalResult] = await Promise.all([
@@ -274,6 +290,8 @@ export const getRelationAccess = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -282,6 +300,7 @@ export const deleteAccess = createServerFn({ method: 'POST' })
   .validator((data: iDelAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccess'
+    const { db, pool } = createDb()
     try {
       const transaction = await db.transaction(async (tx) => {
         const deleteResult = await tx
@@ -326,5 +345,7 @@ export const deleteAccess = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

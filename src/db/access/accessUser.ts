@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { eq, ilike, sql, or, desc, count } from 'drizzle-orm'
 import type {
   iDelAccessUser,
@@ -20,6 +20,7 @@ export const getAccessUserGroup = createServerFn({ method: 'GET' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessUserGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -100,6 +101,8 @@ export const getAccessUserGroup = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -108,6 +111,7 @@ export const postAccessUser = createServerFn({ method: 'POST' })
   .validator((data: iPostAccessUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'postAccessUser'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchAccessUser)
@@ -130,6 +134,8 @@ export const postAccessUser = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -138,6 +144,7 @@ export const deleteAccessUser = createServerFn({ method: 'POST' })
   .validator((data: iDelAccessUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccessUser'
+    const { db, pool } = createDb()
     try {
       const transaction = await db.transaction(async (tx) => {
         const deleteResult = await tx
@@ -180,5 +187,7 @@ export const deleteAccessUser = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

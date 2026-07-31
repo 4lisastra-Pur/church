@@ -1,3 +1,4 @@
+import { PatchAccessManajement } from '#/components/page/access/patchAccessManajement'
 import { PostAccessManajement } from '#/components/page/access/postAccessManajement'
 import { DataTable } from '#/components/page/data-table'
 import { Layout } from '#/components/page/layout'
@@ -12,13 +13,14 @@ import {
   TooltipTrigger,
 } from '#/components/ui/tooltip'
 import { getAccessGroup } from '#/db/access/access'
+import { usePatchAccessDialog } from '#/hooks/access/usePatchAccessDialog'
 import { usePostAccessDialog } from '#/hooks/access/usePostAccessDialog'
 import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Pencil } from 'lucide-react'
+import { Circle, CircleSlash2, Pencil, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 type Data = Awaited<ReturnType<typeof getAccessGroup>>['data'][number]
@@ -72,8 +74,9 @@ function RouteComponent() {
     })
   }
 
-  // --- Insert Data ---------------------------------------------------------
+  // --- Dialog ---------------------------------------------------------
   const insertDialog = usePostAccessDialog()
+  const patchDialog = usePatchAccessDialog()
 
   // --- Table ----------------------------------------------------------------
   const columns = useMemo<ColumnDef<Data>[]>(
@@ -152,7 +155,10 @@ function RouteComponent() {
             <div className="flex flex-row space-x-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button className="bg-yellow-300 hover:bg-yellow-400">
+                  <Button
+                    onClick={() => patchDialog.openPatch(row.original)}
+                    className="bg-yellow-300 hover:bg-yellow-400"
+                  >
                     <Pencil />
                   </Button>
                 </TooltipTrigger>
@@ -160,25 +166,35 @@ function RouteComponent() {
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button className="bg-yellow-300 hover:bg-yellow-400">
-                    <Pencil />
+                  <Button
+                    // onClick={() => patchDialog.openPatch(row.original)}
+                    className={`${row.original.active ? 'bg-rose-700 hover:bg-rose-800' : 'bg-green-400 hover:bg-green-500'}`}
+                  >
+                    {row.original.active ? <CircleSlash2 /> : <Circle />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
-                    {row.original.active ? 'Diactive' : 'Active'}{' '}
+                    {row.original.active ? 'Disable' : 'Active'}{' '}
                     {row.original.name}
                   </p>
                 </TooltipContent>
               </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button className="bg-yellow-300 hover:bg-yellow-400">
-                    <Pencil />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Edit {row.original.name}</TooltipContent>
-              </Tooltip>
+              {!row.original.active && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      // onClick={() => openDelete(row.original)}
+                      className="hover:bg-gray-900"
+                    >
+                      <Trash2 />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Permanent Delete {row.original.name}</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
             </div>
           )
         },
@@ -236,6 +252,7 @@ function RouteComponent() {
       />
 
       <PostAccessManajement {...insertDialog} />
+      <PatchAccessManajement {...patchDialog} />
     </Layout>
   )
 }

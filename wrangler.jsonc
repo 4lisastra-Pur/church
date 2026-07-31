@@ -3,5 +3,12 @@
   "name": "tanstack-start-app",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  "main": "@tanstack/react-start/server-entry",
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "ec1bf5848f554e248208b846f6c9daf5",
+      "localConnectionString": "postgresql://neondb_owner:npg_ngRarz8u9jmT@ep-patient-wildflower-a1jvsolf.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+    },
+  ],
 }

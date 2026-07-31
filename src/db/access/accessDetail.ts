@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count } from 'drizzle-orm'
 import { churchAccess, churchAccessDetail, churchAccessList } from '../schema'
 import type { iUpsertAccessDetail } from '#/data/interface/access'
@@ -10,6 +10,7 @@ import type { iUpsertAccessDetail } from '#/data/interface/access'
 export const getAccessDetail = createServerFn({ method: 'GET' }).handler(
   async () => {
     const fnName = 'getAccessDetail'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .select({
@@ -24,6 +25,8 @@ export const getAccessDetail = createServerFn({ method: 'GET' }).handler(
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   },
 )
@@ -33,6 +36,7 @@ export const getAccessDetailGroup = createServerFn({ method: 'GET' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessDetailGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -74,6 +78,8 @@ export const getAccessDetailGroup = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -82,6 +88,7 @@ export const upertAccessDetail = createServerFn({ method: 'POST' })
   .validator((data: iUpsertAccessDetail) => data)
   .handler(async ({ data }) => {
     const fnName = 'upertAccessDetail'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchAccessDetail)
@@ -114,6 +121,8 @@ export const upertAccessDetail = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -122,6 +131,7 @@ export const getRelationAccessDetail = createServerFn({ method: 'GET' })
   .validator((data: number) => data)
   .handler(async ({ data: accessDetailId }) => {
     const fnName = 'getRelationAccessDetail'
+    const { db, pool } = createDb()
     try {
       const whereCondition = eq(churchAccessList.accessDetail, accessDetailId)
       const [result, totalResult] = await Promise.all([
@@ -149,6 +159,8 @@ export const getRelationAccessDetail = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -157,6 +169,7 @@ export const deleteAccessDetail = createServerFn({ method: 'POST' })
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccessDetail'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .delete(churchAccessDetail)
@@ -166,5 +179,7 @@ export const deleteAccessDetail = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

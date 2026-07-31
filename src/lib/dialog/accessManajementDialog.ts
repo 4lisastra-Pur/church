@@ -6,7 +6,7 @@ import type {
 } from '#/data/interface/access'
 import type { getAccessGroup } from '#/db/access/access'
 
-export type App = Awaited<ReturnType<typeof getAccessGroup>>['data'][number]
+export type Data = Awaited<ReturnType<typeof getAccessGroup>>['data'][number]
 
 export interface iAccessDialogInput {
   isOpen: boolean

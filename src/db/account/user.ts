@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count, and } from 'drizzle-orm'
 import type {
   iDeleteUser,
@@ -26,6 +26,7 @@ import {
 // get user - get user for combo cox
 export const getUser = createServerFn({ method: 'GET' }).handler(async () => {
   const fnName = 'getUser'
+  const { db, pool } = createDb()
   try {
     const result = await db
       .select({
@@ -45,6 +46,8 @@ export const getUser = createServerFn({ method: 'GET' }).handler(async () => {
     const message = error instanceof Error ? error.message : String(error)
     console.log(`GET ${fnName} Error: `, message)
     return { success: false, data: [], error: message }
+  } finally {
+    await pool.end()
   }
 })
 
@@ -53,6 +56,7 @@ export const getUserGroup = createServerFn({ method: 'GET' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getUserGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -99,6 +103,8 @@ export const getUserGroup = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -110,6 +116,7 @@ export const getUserGroup = createServerFn({ method: 'GET' })
 export async function generateUniqueNij(
   gender: string = 'F',
   dateInput?: string | Date,
+  dbInstance?: ReturnType<typeof createDb>['db'],
 ): Promise<string> {
   const date = dateInput ? new Date(dateInput) : new Date()
   const year = date.getFullYear().toString()
@@ -123,6 +130,8 @@ export async function generateUniqueNij(
   let attempts = 0
   const maxAttempts = 10
 
+  const database = dbInstance ?? createDb().db
+
   while (!isUnique && attempts < maxAttempts) {
     attempts++
     // Generate 6-digit uppercase hex (000000 to FFFFFF)
@@ -134,7 +143,7 @@ export async function generateUniqueNij(
     generatedNij = `${prefix}${randomHex}`
 
     // Check if NIJ exists in churchUser table
-    const existing = await db
+    const existing = await database
       .select({ nij: churchUser.nij })
       .from(churchUser)
       .where(eq(churchUser.nij, generatedNij))
@@ -157,11 +166,13 @@ export const postUser = createServerFn({ method: 'POST' })
   .validator((data: iPostUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'postUser'
+    const { db, pool } = createDb()
     try {
       // Auto-generate NIJ using getNextNij logic if data.nij is not provided or empty
       const nij = await generateUniqueNij(
         data.gender || 'F',
         data.dateBirt ? new Date(data.dateBirt) : new Date(),
+        db,
       )
 
       const result = await db
@@ -207,6 +218,8 @@ export const postUser = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -215,6 +228,7 @@ export const patchUserByAdmin = createServerFn({ method: 'POST' })
   .validator((data: iPatchUserByAdmin) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchUserByAdmin'
+    const { db, pool } = createDb()
     try {
       const updateData: iVPathUserByAdmin = {}
       const logDetail: string[] = []
@@ -355,6 +369,8 @@ export const patchUserByAdmin = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -363,6 +379,7 @@ export const patchUserBySelf = createServerFn({ method: 'POST' })
   .validator((data: iPatchUserByAdmin) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchUserBySelf'
+    const { db, pool } = createDb()
     try {
       const updateData: iVPatchUserBySelf = {}
       const logDetail: string[] = []
@@ -479,6 +496,8 @@ export const patchUserBySelf = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -487,6 +506,7 @@ export const disEnableUser = createServerFn({ method: 'POST' })
   .validator((data: iDisEnableUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableUser'
+    const { db, pool } = createDb()
     try {
       const updateData = !data.active
 
@@ -539,6 +559,8 @@ export const disEnableUser = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DISENABLE ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -549,6 +571,7 @@ export const getRelationUser = createServerFn({ method: 'GET' })
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationUser'
+    const { db, pool } = createDb()
     try {
       const whereCondition = eq(churchUser.idUser, data)
       const [result, totalResult] = await Promise.all([
@@ -632,6 +655,8 @@ export const getRelationUser = createServerFn({ method: 'GET' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -640,6 +665,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
   .validator((data: iDeleteUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteUser'
+    const { db, pool } = createDb()
     try {
       const transaction = await db.transaction(async (tx) => {
         const deleteResult = await tx
@@ -687,5 +713,7 @@ export const deleteUser = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

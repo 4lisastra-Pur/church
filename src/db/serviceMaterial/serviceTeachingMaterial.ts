@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count, and } from 'drizzle-orm'
 import { churchTeachingMaterial } from '../schema'
 import type {
@@ -16,6 +16,7 @@ export const getTeachingMaterial = createServerFn({ method: 'GET' })
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getTeachingMaterial'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .select({
@@ -27,10 +28,13 @@ export const getTeachingMaterial = createServerFn({ method: 'GET' })
         })
         .from(churchTeachingMaterial)
         .where(eq(churchTeachingMaterial.id, data))
+      return { success: true, data: result, error: null }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -39,6 +43,7 @@ export const postTeachingMaterial = createServerFn({ method: 'POST' })
   .validator((data: iPostTeachingMaterial) => data)
   .handler(async ({ data }) => {
     const fnName = 'postTeachingMaterial'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchTeachingMaterial)
@@ -61,6 +66,8 @@ export const postTeachingMaterial = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -69,11 +76,14 @@ export const patchTeachingMaterial = createServerFn({ method: 'POST' })
   .validator((data: iPatchTeachingMaterial) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchTeachingMaterial'
+    const { db, pool } = createDb()
     try {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -82,11 +92,14 @@ export const disEnableTeachingMaterial = createServerFn({ method: 'POST' })
   .validator((data: iDisEnableTeachingMaterial) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableTeachingMaterial'
+    const { db, pool } = createDb()
     try {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -95,10 +108,13 @@ export const deleteTeachingMaterial = createServerFn({ method: 'POST' })
   .validator((data: iDeleteTeachingMaterial) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteTeachingMaterial'
+    const { db, pool } = createDb()
     try {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })

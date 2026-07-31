@@ -1,6 +1,6 @@
 import type { iSearchPaggination } from '#/data/interface'
 import { createServerFn } from '@tanstack/react-start'
-import { db } from '#/db'
+import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count } from 'drizzle-orm'
 import {
   churchLogActivity,
@@ -22,6 +22,7 @@ import type {
 export const getMinister = createServerFn({ method: 'POST' }).handler(
   async () => {
     const fnName = 'getMinister'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .select({
@@ -38,6 +39,8 @@ export const getMinister = createServerFn({ method: 'POST' }).handler(
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   },
 )
@@ -46,6 +49,7 @@ export const getMinisterGroup = createServerFn({ method: 'POST' })
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getMinisterGroup'
+    const { db, pool } = createDb()
     try {
       const offSet = (data.page - 1) * data.limit
       const whereCondition = or(
@@ -86,6 +90,8 @@ export const getMinisterGroup = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], total: 0, error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -94,6 +100,7 @@ export const postMinister = createServerFn({ method: 'POST' })
   .validator((data: iPostMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'postMinister'
+    const { db, pool } = createDb()
     try {
       const result = await db
         .insert(churchMinister)
@@ -113,6 +120,8 @@ export const postMinister = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`POST ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -121,6 +130,7 @@ export const patchMinister = createServerFn({ method: 'POST' })
   .validator((data: iPatchMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchMinister'
+    const { db, pool } = createDb()
     try {
       const updateData: iVPatchMinister = {}
       const logDetail: string[] = []
@@ -139,7 +149,7 @@ export const patchMinister = createServerFn({ method: 'POST' })
         throw new Error('Update FAILS !! Data Not Changes.')
       }
 
-      const transaction = db.transaction(async (tx) => {
+      const transaction = await db.transaction(async (tx) => {
         const patchResult = await tx
           .update(churchMinister)
           .set(updateData)
@@ -179,6 +189,8 @@ export const patchMinister = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`PATCH ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -187,10 +199,11 @@ export const disEnableMinister = createServerFn({ method: 'POST' })
   .validator((data: iDisEnableMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableMinister'
+    const { db, pool } = createDb()
     try {
       const updateData = !data.active
 
-      const transaction = db.transaction(async (tx) => {
+      const transaction = await db.transaction(async (tx) => {
         const disEnableResult = await tx
           .update(churchMinister)
           .set({
@@ -235,6 +248,8 @@ export const disEnableMinister = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DISENABLE ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -243,6 +258,7 @@ export const getRelationMinister = createServerFn({ method: 'POST' })
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationMinister'
+    const { db, pool } = createDb()
     try {
       const whereCondition = eq(churchMinister.id, data)
 
@@ -299,6 +315,8 @@ export const getRelationMinister = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`GET ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
 
@@ -307,8 +325,9 @@ export const deleteMinister = createServerFn({ method: 'POST' })
   .validator((data: iDeleteMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteMinister'
+    const { db, pool } = createDb()
     try {
-      const transaction = db.transaction(async (tx) => {
+      const transaction = await db.transaction(async (tx) => {
         const deleteResult = await tx
           .delete(churchMinister)
           .where(eq(churchMinister.id, data.id))
@@ -346,5 +365,7 @@ export const deleteMinister = createServerFn({ method: 'POST' })
       const message = error instanceof Error ? error.message : String(error)
       console.log(`DEL ${fnName} Error: `, message)
       return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
     }
   })
