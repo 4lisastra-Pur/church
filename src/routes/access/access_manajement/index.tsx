@@ -1,3 +1,5 @@
+import { DeleteAccessManajement } from '#/components/page/access/deleteAccessManajement'
+import { DisEnableAccessManajement } from '#/components/page/access/disEnableAccessManajement'
 import { PatchAccessManajement } from '#/components/page/access/patchAccessManajement'
 import { PostAccessManajement } from '#/components/page/access/postAccessManajement'
 import { DataTable } from '#/components/page/data-table'
@@ -13,6 +15,8 @@ import {
   TooltipTrigger,
 } from '#/components/ui/tooltip'
 import { getAccessGroup } from '#/db/access/access'
+import { useDeleteAccessDialog } from '#/hooks/access/useDeleteAccessDialog'
+import { useDisEnableAccessDialog } from '#/hooks/access/useDisEnableAccessDialog'
 import { usePatchAccessDialog } from '#/hooks/access/usePatchAccessDialog'
 import { usePostAccessDialog } from '#/hooks/access/usePostAccessDialog'
 import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
@@ -77,6 +81,8 @@ function RouteComponent() {
   // --- Dialog ---------------------------------------------------------
   const insertDialog = usePostAccessDialog()
   const patchDialog = usePatchAccessDialog()
+  const disEnableDialog = useDisEnableAccessDialog()
+  const deleteDialog = useDeleteAccessDialog()
 
   // --- Table ----------------------------------------------------------------
   const columns = useMemo<ColumnDef<Data>[]>(
@@ -149,10 +155,11 @@ function RouteComponent() {
       {
         id: 'action',
         header: 'Action',
-        size: 80,
+        size: 20,
         cell: ({ row }) => {
           return (
-            <div className="flex flex-row space-x-2">
+            <div className="flex flex-col sm:flex-row gap-2 ">
+              {/* EDIT */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -164,10 +171,12 @@ function RouteComponent() {
                 </TooltipTrigger>
                 <TooltipContent>Edit {row.original.name}</TooltipContent>
               </Tooltip>
+
+              {/* DISENABLE */}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
-                    // onClick={() => patchDialog.openPatch(row.original)}
+                    onClick={() => disEnableDialog.openDisEnable(row.original)}
                     className={`${row.original.active ? 'bg-rose-700 hover:bg-rose-800' : 'bg-green-400 hover:bg-green-500'}`}
                   >
                     {row.original.active ? <CircleSlash2 /> : <Circle />}
@@ -175,16 +184,18 @@ function RouteComponent() {
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>
-                    {row.original.active ? 'Disable' : 'Active'}{' '}
+                    {row.original.active ? 'Diactive' : 'Active'}{' '}
                     {row.original.name}
                   </p>
                 </TooltipContent>
               </Tooltip>
+
+              {/* DELETE */}
               {!row.original.active && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      // onClick={() => openDelete(row.original)}
+                      onClick={() => deleteDialog.openDelete(row.original)}
                       className="hover:bg-gray-900"
                     >
                       <Trash2 />
@@ -220,7 +231,8 @@ function RouteComponent() {
   const pageCount = Math.ceil(totalCount / searchParams.limit) || 1
 
   return (
-    <Layout>
+    <Layout className="flex flex-col overflow-hidden">
+
       <Toolbar
         searchValue={tempSearch}
         onSearchChange={setTempSearch}
@@ -242,7 +254,18 @@ function RouteComponent() {
         onInsert={insertDialog.openInput}
         insertLabel="Add Access"
       />
-      <DataTable table={table} isLoading={isLoading} isError={isError} />
+
+
+      <div className="min-h-0 flex-1">
+        <DataTable
+          table={table}
+          isLoading={isLoading}
+          isError={isError}
+          skeletonRowCount={searchParams.limit}
+        />
+      </div>
+
+
       <TablePagination
         page={searchParams.page}
         pageCount={pageCount}
@@ -251,8 +274,11 @@ function RouteComponent() {
         onPageChange={handlePageChange}
       />
 
+
       <PostAccessManajement {...insertDialog} />
       <PatchAccessManajement {...patchDialog} />
+      <DisEnableAccessManajement {...disEnableDialog} />
+      <DeleteAccessManajement {...deleteDialog} />
     </Layout>
   )
 }

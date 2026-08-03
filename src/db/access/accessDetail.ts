@@ -55,11 +55,11 @@ export const getAccessDetailGroup = createServerFn({ method: 'GET' })
             name: churchAccessDetail.name,
             description: churchAccessDetail.description,
             pseudoCode: churchAccessDetail.pseudoCode,
-            createAt: sql<string>`TO_CHAR(${churchAccessDetail.createAt}, 'DD Month YYY HH24:MI)`,
+            createAt: sql<string>`TO_CHAR(${churchAccessDetail.createAt}, 'DD Month YYY HH24:MI')`,
           })
           .from(churchAccessDetail)
           .where(whereCondition)
-          .orderBy(desc(churchAccessDetail.id))
+          .orderBy(asc(churchAccessDetail.createAt))
           .limit(data.limit)
           .offset(offSet),
 
@@ -85,25 +85,31 @@ export const getAccessDetailGroup = createServerFn({ method: 'GET' })
 
 // upsert AccessDetail
 export const upertAccessDetail = createServerFn({ method: 'POST' })
-  .validator((data: iUpsertAccessDetail) => data)
+  .validator((data: iUpsertAccessDetail | iUpsertAccessDetail[]) => data)
   .handler(async ({ data }) => {
     const fnName = 'upertAccessDetail'
     const { db, pool } = createDb()
     try {
+      const items = Array.isArray(data) ? data : [data]
+      if (items.length === 0) return { success: true, data: [], error: null }
+
+      const valuesToInsert = items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        fnName: item.fnName,
+        description: item.description,
+        pseudoCode: item.pseudoCode,
+      }))
+
       const result = await db
         .insert(churchAccessDetail)
-        .values({
-          name: data.name,
-          fnName: data.fnName,
-          description: data.description,
-          pseudoCode: data.pseudoCode,
-        })
+        .values(valuesToInsert)
         .onConflictDoUpdate({
           target: [churchAccessDetail.fnName, churchAccessDetail.name],
           set: {
-            name: data.name,
-            description: data.description,
-            pseudoCode: data.pseudoCode,
+            name: sql`EXCLUDED.name`,
+            description: sql`EXCLUDED.description`,
+            pseudoCode: sql`EXCLUDED.pseudo_code`,
           },
         })
         .returning({
@@ -112,6 +118,13 @@ export const upertAccessDetail = createServerFn({ method: 'POST' })
           fnName: churchAccessDetail.fnName,
           description: churchAccessDetail.description,
         })
+
+      await db.execute(sql`
+        SELECT setval(
+          pg_get_serial_sequence('church_access_detail', 'id'),
+          COALESCE((SELECT MAX(id) FROM church_access_detail), 1)
+        )
+      `)
       return {
         success: true,
         data: result,
@@ -125,6 +138,22 @@ export const upertAccessDetail = createServerFn({ method: 'POST' })
       await pool.end()
     }
   })
+
+// In-Memory Singleton Flag & Auto-Sync on Server Start
+let isAccessDetailSeeded = false
+
+export async function initAccessDetailSync() {
+  if (isAccessDetailSeeded) return
+  isAccessDetailSeeded = true
+  try {
+    const { accessDetailData } = await import('#/data/fnDetailList')
+    await upertAccessDetail({ data: accessDetailData })
+    console.log('[Server Init] accessDetailData synced automatically on start.')
+  } catch (error) {
+    isAccessDetailSeeded = false
+    console.error('[Server Init] Failed to sync accessDetailData on start:', error)
+  }
+}
 
 // get AccessDetail realation - it for check who use this AccessDetail, result is show who use this AccessDetail on Access,
 export const getRelationAccessDetail = createServerFn({ method: 'GET' })

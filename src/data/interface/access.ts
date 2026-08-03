@@ -1,5 +1,5 @@
 export interface iUpsertAccessDetail {
-  id: number
+  id?: number
   name: string
   fnName: string
   description: string

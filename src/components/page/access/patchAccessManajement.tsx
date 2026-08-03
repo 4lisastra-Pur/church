@@ -108,7 +108,7 @@ export function PatchAccessManajement({
                   <div>
                     :{' '}
                     {dialogPatch.data.oldDescription ===
-                    dialogPatch.data.newDescription ? (
+                      dialogPatch.data.newDescription ? (
                       <span className="ml-4">
                         {dialogPatch.data.newDescription}
                       </span>

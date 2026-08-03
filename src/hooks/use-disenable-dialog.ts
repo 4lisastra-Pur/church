@@ -21,6 +21,8 @@ interface UseDisEnableDialogOptions<
   getSuccessLabel: (result: TResult) => string
 }
 
+// No isConfrim here on purpose: unlike post/edit, disenable is a single-step
+// action — open the dialog showing the row, click Disable/Enable, done.
 export function useDisEnableDialog<
   TPayload,
   TResult extends { active: boolean },
@@ -32,19 +34,18 @@ export function useDisEnableDialog<
 }: UseDisEnableDialogOptions<TPayload, TResult>) {
   const queryClient = useQueryClient()
 
-  const initDialogState: DialogInputState<TPayload> = {
+  const initDialogInput: DialogInputState<TPayload> = {
     isOpen: false,
     data: initData,
   }
 
-  const [dialogState, setDialogOpenState] = useState(initDialogState)
+  const [dialogInput, setDialogInput] = useState(initDialogInput)
 
-  const openDialog = (data: TPayload) => {
-    setDialogOpenState({ ...initDialogState, isOpen: true, data })
+  const openInput = (data: TPayload) => {
+    setDialogInput({ ...initDialogInput, isOpen: true, data })
   }
-
-  const closeDialog = () => {
-    setDialogOpenState(initDialogState)
+  const closeInput = () => {
+    setDialogInput(initDialogInput)
   }
 
   const { mutate: mutateDisEnable, isPending: isPendingDisEnable } =
@@ -61,7 +62,7 @@ export function useDisEnableDialog<
         toast.success(
           `${result.data.active ? 'Active' : 'Disable'} successful for : ${getSuccessLabel(result.data)}`,
         )
-        closeDialog()
+        closeInput()
       },
       onError: (err) => {
         toast.error(`DisEnable Failed: ${err.message}`)
@@ -70,10 +71,10 @@ export function useDisEnableDialog<
     })
 
   return {
-    dialogState,
-    setDialogOpenState,
-    openDialog,
-    closeDialog,
+    dialogInput,
+    setDialogInput,
+    openInput,
+    closeInput,
     mutateDisEnable,
     isPendingDisEnable,
   }

@@ -38,12 +38,12 @@ export const getAccessListGroup = createServerFn({ method: 'GET' })
             id: churchAccess.id,
             name: churchAccess.name,
             active: churchAccess.active,
-            accessList: sql<iManajementAccess>`COALESCE(
+            accessList: sql<iManajementAccess[]>`COALESCE(
               jsonb_agg(
                 jsonb_build_object(
                   'accessListId',${churchAccessList.id},
                   'accessDetailId',${churchAccessDetail.id},
-                  'accessDetailName', ${churchAccessDetail.name},
+                  'accessDetailName', ${churchAccessDetail.name}
                 )
               ) FILTER (WHERE ${churchAccessList.id} IS NOT NULL),
                 '[]'::jsonb

@@ -18,6 +18,8 @@ import { TablePagination } from '#/components/page/table-pagination'
 import { Toolbar } from '#/components/page/toolbar'
 import type { TabValue } from '#/components/page/toolbar'
 import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
+import { useAccessListManajementDialog } from '#/hooks/accessList/useAccessListManajementDialog'
+import { AccessListManajement } from '#/components/page/accessList/accessListManajement'
 
 type Data = Awaited<ReturnType<typeof getAccessListGroup>>['data'][number]
 
@@ -39,6 +41,9 @@ function RouteComponent() {
   const searchParams = useSearch({ from: routeLink1 })
   const [tempSearch, setTempSearch] = useState(searchParams.search)
   const [activeTab, setActiveTab] = useState<TabValue>('all')
+  const [showAllMap, setShowAllMap] = useState<Record<number, boolean>>({})
+  const accessListDialog = useAccessListManajementDialog()
+
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['getAccessListGroup', searchParams],
@@ -119,7 +124,51 @@ function RouteComponent() {
         header: 'Access Detail',
         size: 20,
         cell: ({ row }) => {
-          return <div>{row.index + 1}</div>
+          const dataDetail = row.original.accessList
+          const showAll = showAllMap[row.original.id] ?? false
+          const displayLimit = 3
+          const hasMore = dataDetail.length > displayLimit
+          const displayData = showAll
+            ? dataDetail
+            : dataDetail.slice(0, displayLimit)
+
+          const toggle = () => {
+            console.log('toggle clicked for clientId:', row.original.id)
+            setShowAllMap((prev) => ({
+              ...prev,
+              [row.original.id]: !prev[row.original.id],
+            }))
+          }
+          return (
+            <div className="flex flex-wrap gap-1 items-center">
+              {displayData.map((detail, idx) =>
+                <Badge
+                  key={idx}
+                  // onClick={() => handleFungtionBadgeClick(app.appId)}
+                  variant="secondary"
+                >
+                  {detail.accessDetailName}
+                </Badge>
+              )}
+              {hasMore && !showAll && (
+                <Badge
+                  onClick={toggle}
+                  variant="secondary"
+                  className="cursor-pointer bg-black text-white hover:bg-gray-800"
+                >
+                  +{dataDetail.length - displayLimit} more
+                </Badge>
+              )}
+              {showAll && hasMore && (
+                <Badge
+                  onClick={toggle}
+                  variant="secondary"
+                  className="cursor-pointer bg-black text-white hover:bg-gray-800"
+                >
+                  Show less
+                </Badge>
+              )}
+            </div>)
         },
       },
       {
@@ -150,7 +199,9 @@ function RouteComponent() {
             <div className="flex flex-row space-x-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button className="bg-yellow-300 hover:bg-yellow-400">
+                  <Button
+                    onClick={() => accessListDialog.openManajement(row.original)}
+                    className="bg-yellow-300 hover:bg-yellow-400">
                     <Pencil />
                   </Button>
                 </TooltipTrigger>
@@ -181,7 +232,8 @@ function RouteComponent() {
   const pageCount = Math.ceil(totalCount / searchParams.limit) || 1
 
   return (
-    <Layout>
+    <Layout className="flex flex-col overflow-hidden">
+
       <Toolbar
         searchValue={tempSearch}
         onSearchChange={setTempSearch}
@@ -200,10 +252,11 @@ function RouteComponent() {
         onTabChange={setActiveTab}
         limit={searchParams.limit}
         onLimitChange={handleLimitChange}
-        // onInsert and insertLabel not passed -> Add button renders disabled
+      // onInsert and insertLabel not passed -> Add button renders disabled
       />
 
       <DataTable table={table} isLoading={isLoading} isError={isError} />
+
       <TablePagination
         page={searchParams.page}
         pageCount={pageCount}
@@ -211,6 +264,8 @@ function RouteComponent() {
         itemLabel="Access List"
         onPageChange={handlePageChange}
       />
+
+      <AccessListManajement {...accessListDialog} />
     </Layout>
   )
 }

@@ -19,6 +19,12 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  beforeLoad: async () => {
+    if (typeof window === 'undefined') {
+      const { initAccessDetailSync } = await import('#/db/access/accessDetail')
+      await initAccessDetailSync()
+    }
+  },
   head: () => ({
     meta: [
       {
