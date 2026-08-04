@@ -13,10 +13,12 @@ import {
   churchAccessList,
   churchLogActivity,
 } from '../schema'
+import { authMiddleware } from '#/lib/auth-middleware'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get access group - get access for table view
 export const getAccessListGroup = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessListGroup'
@@ -85,6 +87,7 @@ export const getAccessListGroup = createServerFn({ method: 'GET' })
 
 // post access
 export const postAccessList = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPostAccessList) => data)
   .handler(async ({ data }) => {
     const fnName = 'postAccessList'
@@ -120,6 +123,7 @@ export const postAccessList = createServerFn({ method: 'POST' })
 
 // delete access - permanen delete access
 export const deleteAccessList = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDelAccessList) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccessList'

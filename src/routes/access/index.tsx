@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate, useSearch } from '@tanstack/react-router'
 import { Layout } from '../../components/page/layout'
 import { Pencil } from 'lucide-react'
 import { Button } from '#/components/ui/button'
@@ -20,10 +20,15 @@ import type { TabValue } from '#/components/page/toolbar'
 import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
 import { useAccessListManajementDialog } from '#/hooks/accessList/useAccessListManajementDialog'
 import { AccessListManajement } from '#/components/page/accessList/accessListManajement'
+import { getUserSession } from '#/lib/get-session'
 
 type Data = Awaited<ReturnType<typeof getAccessListGroup>>['data'][number]
 
 export const Route = createFileRoute('/access/')({
+  beforeLoad: async () => {
+    const session = await getUserSession()
+    if (!session) throw redirect({ to: '/login' })
+  },
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>) => {
     return {

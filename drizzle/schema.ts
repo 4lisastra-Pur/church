@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, boolean, varchar, time, foreignKey, uniqueIndex, date, jsonb, doublePrecision, index, unique } from "drizzle-orm/pg-core"
+import { pgTable, serial, text, integer, timestamp, boolean, varchar, time, foreignKey, uniqueIndex, unique, date, jsonb, doublePrecision, index } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 
@@ -92,7 +92,10 @@ export const churchUser = pgTable("church_user", {
 	active: boolean().default(true).notNull(),
 	password: text(),
 	gender: varchar({ length: 1 }).notNull(),
-});
+	email: text(),
+}, (table) => [
+	unique("church_user_email_key").on(table.email),
+]);
 
 export const churchTeachingMaterial = pgTable("church_teaching_material", {
 	id: serial().primaryKey().notNull(),

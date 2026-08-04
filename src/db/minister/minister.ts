@@ -16,36 +16,40 @@ import type {
   iPostMinister,
   iVPatchMinister,
 } from '#/data/interface/minister'
+import { authMiddleware } from '#/lib/auth-middleware'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get minister - get minister for combo cox
-export const getMinister = createServerFn({ method: 'POST' }).handler(
-  async () => {
-    const fnName = 'getMinister'
-    const { db, pool } = createDb()
-    try {
-      const result = await db
-        .select({
-          id: churchMinister.id,
-          name: churchMinister.name,
-          description: churchMinister.description,
-        })
-        .from(churchMinister)
-        .where(eq(churchMinister.active, true))
-        .orderBy(asc(churchMinister.name))
+export const getMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .handler(
+    async () => {
+      const fnName = 'getMinister'
+      const { db, pool } = createDb()
+      try {
+        const result = await db
+          .select({
+            id: churchMinister.id,
+            name: churchMinister.name,
+            description: churchMinister.description,
+          })
+          .from(churchMinister)
+          .where(eq(churchMinister.active, true))
+          .orderBy(asc(churchMinister.name))
 
-      return { success: true, data: result, error: null }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.log(`GET ${fnName} Error: `, message)
-      return { success: false, data: [], error: message }
-    } finally {
-      await pool.end()
-    }
-  },
-)
+        return { success: true, data: result, error: null }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.log(`GET ${fnName} Error: `, message)
+        return { success: false, data: [], error: message }
+      } finally {
+        await pool.end()
+      }
+    },
+  )
 // getMinisterGroup - get user for table view
 export const getMinisterGroup = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getMinisterGroup'
@@ -97,6 +101,7 @@ export const getMinisterGroup = createServerFn({ method: 'POST' })
 
 // post User - this will be use as new Register- or Singup
 export const postMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPostMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'postMinister'
@@ -127,6 +132,7 @@ export const postMinister = createServerFn({ method: 'POST' })
 
 // patch Minister
 export const patchMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPatchMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchMinister'
@@ -196,6 +202,7 @@ export const patchMinister = createServerFn({ method: 'POST' })
 
 // disEnableMinister
 export const disEnableMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDisEnableMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableMinister'
@@ -255,6 +262,7 @@ export const disEnableMinister = createServerFn({ method: 'POST' })
 
 // getRelationMinister to know how many groups user already join
 export const getRelationMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationMinister'
@@ -322,6 +330,7 @@ export const getRelationMinister = createServerFn({ method: 'POST' })
 
 // deleteMinister
 export const deleteMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDeleteMinister) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteMinister'

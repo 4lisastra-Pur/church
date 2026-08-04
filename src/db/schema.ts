@@ -92,6 +92,7 @@ export const churchUser = pgTable("church_user", {
   active: boolean().default(true).notNull(),
   password: text(),
   gender: varchar({ length: 1 }).notNull(),
+  email: text(),
 });
 
 export const churchTeachingMaterial = pgTable("church_teaching_material", {

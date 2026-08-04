@@ -4,31 +4,34 @@ import { db } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count, and } from 'drizzle-orm'
 import { churchMinister } from '../schema'
 import type { iPostMinister } from '#/data/interface/minister'
+import { authMiddleware } from '#/lib/auth-middleware'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get minister - get minister for combo cox
-export const getMinister = createServerFn({ method: 'POST' }).handler(
-  async () => {
-    const fnName = 'getMinister'
-    try {
-      const result = await db
-        .select({
-          id: churchMinister.id,
-          name: churchMinister.name,
-          description: churchMinister.description,
-        })
-        .from(churchMinister)
-        .where(eq(churchMinister.active, true))
-        .orderBy(asc(churchMinister.name))
+export const getMinister = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .handler(
+    async () => {
+      const fnName = 'getMinister'
+      try {
+        const result = await db
+          .select({
+            id: churchMinister.id,
+            name: churchMinister.name,
+            description: churchMinister.description,
+          })
+          .from(churchMinister)
+          .where(eq(churchMinister.active, true))
+          .orderBy(asc(churchMinister.name))
 
-      return { success: true, data: result, error: null }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.log(`GET ${fnName} Error: `, message)
-      return { success: false, data: [], error: message }
-    }
-  },
-)
+        return { success: true, data: result, error: null }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.log(`GET ${fnName} Error: `, message)
+        return { success: false, data: [], error: message }
+      }
+    },
+  )
 // getMinisterGroup - get user for table view
 export const getMinisterGroup = createServerFn({ method: 'POST' }).handler(
   async () => {

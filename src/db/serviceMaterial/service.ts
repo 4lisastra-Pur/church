@@ -28,39 +28,43 @@ import type {
   iPostService,
   iVPatchService,
 } from '#/data/interface/service'
+import { authMiddleware } from '#/lib/auth-middleware'
 
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // getService - get Service for combo cox
-export const getService = createServerFn({ method: 'POST' }).handler(
-  async () => {
-    const fnName = 'getService'
-    const { db, pool } = createDb()
-    try {
-      const result = await db
-        .select({
-          id: churchService.id,
-          name: churchService.name,
-          description: churchService.desctiption,
-          worshipSceduleDay: churchService.worshipSceduleDay,
-          worshipSceduleTime: churchService.worshipSceduleTime,
-        })
-        .from(churchService)
-        .where(eq(churchService.active, true))
-        .orderBy(asc(churchService.name))
+export const getService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .handler(
+    async () => {
+      const fnName = 'getService'
+      const { db, pool } = createDb()
+      try {
+        const result = await db
+          .select({
+            id: churchService.id,
+            name: churchService.name,
+            description: churchService.desctiption,
+            worshipSceduleDay: churchService.worshipSceduleDay,
+            worshipSceduleTime: churchService.worshipSceduleTime,
+          })
+          .from(churchService)
+          .where(eq(churchService.active, true))
+          .orderBy(asc(churchService.name))
 
-      return { success: true, data: result, error: null }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.log(`GET ${fnName} Error: `, message)
-      return { success: false, data: [], error: message }
-    } finally {
-      await pool.end()
-    }
-  },
-)
+        return { success: true, data: result, error: null }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.log(`GET ${fnName} Error: `, message)
+        return { success: false, data: [], error: message }
+      } finally {
+        await pool.end()
+      }
+    },
+  )
 // getServiceGroup - get user for table view
 export const getServiceGroup = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getServiceGroup'
@@ -111,6 +115,7 @@ export const getServiceGroup = createServerFn({ method: 'GET' })
 
 // post Service - insert new Service
 export const postService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPostService) => data)
   .handler(async ({ data }) => {
     const fnName = 'postService'
@@ -145,6 +150,7 @@ export const postService = createServerFn({ method: 'POST' })
 
 // patch Service
 export const patchService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPatchService) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchService'
@@ -233,6 +239,7 @@ export const patchService = createServerFn({ method: 'POST' })
 
 // disEnableService
 export const disEnableService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDisEnableService) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableService'
@@ -298,6 +305,7 @@ export const disEnableService = createServerFn({ method: 'POST' })
 
 // getRelationService to know how many groups user already join
 export const getRelationService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationService'
@@ -384,6 +392,7 @@ export const getRelationService = createServerFn({ method: 'POST' })
 
 // deleteService
 export const deleteService = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDeleteService) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteService'

@@ -19,9 +19,10 @@ import { useDeleteAccessDialog } from '#/hooks/access/useDeleteAccessDialog'
 import { useDisEnableAccessDialog } from '#/hooks/access/useDisEnableAccessDialog'
 import { usePatchAccessDialog } from '#/hooks/access/usePatchAccessDialog'
 import { usePostAccessDialog } from '#/hooks/access/usePostAccessDialog'
+import { getUserSession } from '#/lib/get-session'
 import { useActiveTabFilter } from '#/lib/use-active-tab-filter'
 import { useQuery } from '@tanstack/react-query'
-import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate, useSearch } from '@tanstack/react-router'
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Circle, CircleSlash2, Pencil, Trash2 } from 'lucide-react'
@@ -30,6 +31,10 @@ import { useMemo, useState } from 'react'
 type Data = Awaited<ReturnType<typeof getAccessGroup>>['data'][number]
 
 export const Route = createFileRoute('/access/access_manajement/')({
+  beforeLoad: async () => {
+    const session = await getUserSession()
+    if (!session) throw redirect({ to: '/login' })
+  },
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>) => {
     return {

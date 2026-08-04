@@ -3,14 +3,20 @@ import { Layout } from '#/components/page/layout'
 import { TablePagination } from '#/components/page/table-pagination'
 import { Toolbar, type TabValue } from '#/components/page/toolbar'
 import { getAccessDetailGroup } from '#/db/access/accessDetail'
+import { getUserSession } from '#/lib/get-session'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
 import { getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
+import { redirect } from '@tanstack/react-router'
 
 type Data = Awaited<ReturnType<typeof getAccessDetailGroup>>['data'][number]
 
 export const Route = createFileRoute('/access/access_detail/')({
+    beforeLoad: async () => {
+        const session = await getUserSession()
+        if (!session) throw redirect({ to: '/login' })
+    },
     component: RouteComponent,
     validateSearch: (search: Record<string, unknown>) => {
         return {

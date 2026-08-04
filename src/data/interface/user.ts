@@ -21,6 +21,7 @@ export interface iPostUser {
   dateBirt: string
   placeBirt: string
   addres: string
+  email: string
   phoneNumber: string
   wa: boolean
   sosialMedia?: string

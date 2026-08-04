@@ -4,35 +4,39 @@ import { createDb } from '#/db'
 import { asc, eq, ilike, sql, or, desc, count } from 'drizzle-orm'
 import { churchAccess, churchAccessDetail, churchAccessList } from '../schema'
 import type { iUpsertAccessDetail } from '#/data/interface/access'
+import { authMiddleware } from '#/lib/auth-middleware'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get AccessDetail - get AccessDetail for combo box
-export const getAccessDetail = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    const fnName = 'getAccessDetail'
-    const { db, pool } = createDb()
-    try {
-      const result = await db
-        .select({
-          id: churchAccessDetail.id,
-          name: churchAccessDetail.name,
-          description: churchAccessDetail.description,
-        })
-        .from(churchAccessDetail)
-        .orderBy(asc(churchAccessDetail.id))
-      return { success: true, data: result, error: null }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.log(`GET ${fnName} Error: `, message)
-      return { success: false, data: [], error: message }
-    } finally {
-      await pool.end()
-    }
-  },
-)
+export const getAccessDetail = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(
+    async () => {
+      const fnName = 'getAccessDetail'
+      const { db, pool } = createDb()
+      try {
+        const result = await db
+          .select({
+            id: churchAccessDetail.id,
+            name: churchAccessDetail.name,
+            description: churchAccessDetail.description,
+          })
+          .from(churchAccessDetail)
+          .orderBy(asc(churchAccessDetail.id))
+        return { success: true, data: result, error: null }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        console.log(`GET ${fnName} Error: `, message)
+        return { success: false, data: [], error: message }
+      } finally {
+        await pool.end()
+      }
+    },
+  )
 
 // get AccessDetail group - get AccessDetail for table view
 export const getAccessDetailGroup = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessDetailGroup'
@@ -157,6 +161,7 @@ export async function initAccessDetailSync() {
 
 // get AccessDetail realation - it for check who use this AccessDetail, result is show who use this AccessDetail on Access,
 export const getRelationAccessDetail = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data: accessDetailId }) => {
     const fnName = 'getRelationAccessDetail'
@@ -195,6 +200,7 @@ export const getRelationAccessDetail = createServerFn({ method: 'GET' })
 
 // delete AccessDetail - permanen delete AccessDetail
 export const deleteAccessDetail = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccessDetail'

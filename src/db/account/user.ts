@@ -21,38 +21,44 @@ import {
   churchServiceSceduleDetail,
   churchUser,
 } from '../schema'
+import { authMiddleware } from '#/lib/auth-middleware'
+import { getRequest } from '@tanstack/react-start/server'
+import { auth } from '#/lib/auth'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get user - get user for combo cox
-export const getUser = createServerFn({ method: 'GET' }).handler(async () => {
-  const fnName = 'getUser'
-  const { db, pool } = createDb()
-  try {
-    const result = await db
-      .select({
-        id: churchUser.idUser,
-        nij: churchUser.nij,
-        callSign: churchUser.callSign,
-        fullName: churchUser.fullName,
-        addres: churchUser.addres,
-        phoneNumber: churchUser.phoneNumber,
-        sosialMedia: churchUser.sosialMedia,
-      })
-      .from(churchUser)
-      .where(eq(churchUser.active, true))
-      .orderBy(asc(churchUser.nij))
-    return { success: true, data: result, error: null }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    console.log(`GET ${fnName} Error: `, message)
-    return { success: false, data: [], error: message }
-  } finally {
-    await pool.end()
-  }
-})
+export const getUser = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async () => {
+    const fnName = 'getUser'
+    const { db, pool } = createDb()
+    try {
+      const result = await db
+        .select({
+          id: churchUser.idUser,
+          nij: churchUser.nij,
+          callSign: churchUser.callSign,
+          fullName: churchUser.fullName,
+          addres: churchUser.addres,
+          phoneNumber: churchUser.phoneNumber,
+          sosialMedia: churchUser.sosialMedia,
+        })
+        .from(churchUser)
+        .where(eq(churchUser.active, true))
+        .orderBy(asc(churchUser.nij))
+      return { success: true, data: result, error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`GET ${fnName} Error: `, message)
+      return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
+    }
+  })
 
 // get User Group - get user for table view
 export const getUserGroup = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getUserGroup'
@@ -163,6 +169,7 @@ export async function generateUniqueNij(
 
 // post User - this will be use as new Register- or Singup
 export const postUser = createServerFn({ method: 'POST' })
+  //no middleware because it not need to login to add user (registration)
   .validator((data: iPostUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'postUser'
@@ -185,6 +192,7 @@ export const postUser = createServerFn({ method: 'POST' })
           dateBirt: data.dateBirt,
           placeBirt: data.placeBirt,
           addres: data.addres,
+          email: data.email,
           phoneNumber: data.phoneNumber,
           wa: data.wa,
           sosialMedia: data.sosialMedia,
@@ -225,6 +233,7 @@ export const postUser = createServerFn({ method: 'POST' })
 
 // patchUserByAdmin - this for change user data for admin Only
 export const patchUserByAdmin = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPatchUserByAdmin) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchUserByAdmin'
@@ -376,6 +385,7 @@ export const patchUserByAdmin = createServerFn({ method: 'POST' })
 
 // patchUserBySelf - this for change user data for self
 export const patchUserBySelf = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPatchUserByAdmin) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchUserBySelf'
@@ -503,6 +513,7 @@ export const patchUserBySelf = createServerFn({ method: 'POST' })
 
 // disEnableUser
 export const disEnableUser = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDisEnableUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableUser'
@@ -568,6 +579,7 @@ export const disEnableUser = createServerFn({ method: 'POST' })
 // so we know this user join ministry or not (check with ministy detail ) - use group by ministry
 // he active or not join ministry (check with ministy scedule join service and service scedule detail)
 export const getRelationUser = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data }) => {
     const fnName = 'getRelationUser'
@@ -662,6 +674,7 @@ export const getRelationUser = createServerFn({ method: 'GET' })
 
 // delete User
 export const deleteUser = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDeleteUser) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteUser'

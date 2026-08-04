@@ -15,34 +15,38 @@ import {
   churchLogActivity,
   churchUser,
 } from '../schema'
+import { authMiddleware } from '#/lib/auth-middleware'
 // import { broadcastToAll } from '#/lib/sse-registry'
 
 // get access - get access for combo box
-export const getAccess = createServerFn({ method: 'GET' }).handler(async () => {
-  const fnName = 'getAccess'
-  const { db, pool } = createDb()
-  try {
-    const result = await db
-      .select({
-        id: churchAccess.id,
-        name: churchAccess.name,
-        description: churchAccess.description,
-      })
-      .from(churchAccess)
-      .where(eq(churchAccess.active, true))
-      .orderBy(asc(churchAccess.name))
-    return { success: true, data: result, error: null }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    console.log(`GET ${fnName} Error: `, message)
-    return { success: false, data: [], error: message }
-  } finally {
-    await pool.end()
-  }
-})
+export const getAccess = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async () => {
+    const fnName = 'getAccess'
+    const { db, pool } = createDb()
+    try {
+      const result = await db
+        .select({
+          id: churchAccess.id,
+          name: churchAccess.name,
+          description: churchAccess.description,
+        })
+        .from(churchAccess)
+        .where(eq(churchAccess.active, true))
+        .orderBy(asc(churchAccess.name))
+      return { success: true, data: result, error: null }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.log(`GET ${fnName} Error: `, message)
+      return { success: false, data: [], error: message }
+    } finally {
+      await pool.end()
+    }
+  })
 
 // get access group - get access for table view
 export const getAccessGroup = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: iSearchPaggination) => data)
   .handler(async ({ data }) => {
     const fnName = 'getAccessGroup'
@@ -90,6 +94,7 @@ export const getAccessGroup = createServerFn({ method: 'GET' })
 
 // post access
 export const postAccess = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPostAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'postAccess'
@@ -123,6 +128,7 @@ export const postAccess = createServerFn({ method: 'POST' })
 
 // patch access
 export const patchAccess = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iPatchAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'patchAccess'
@@ -195,6 +201,7 @@ export const patchAccess = createServerFn({ method: 'POST' })
 
 // disEnable access
 export const disEnableAccess = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDisEnableAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'disEnableAccess'
@@ -258,6 +265,7 @@ export const disEnableAccess = createServerFn({ method: 'POST' })
 
 // get access realation - it for check who use this access, result is show who use this access on user, this data show before dialog delete
 export const getRelationAccess = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
   .validator((data: number) => data)
   .handler(async ({ data: accessId }) => {
     const fnName = 'getRelationAccess'
@@ -297,6 +305,7 @@ export const getRelationAccess = createServerFn({ method: 'GET' })
 
 // delete access - permanen delete access
 export const deleteAccess = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
   .validator((data: iDelAccess) => data)
   .handler(async ({ data }) => {
     const fnName = 'deleteAccess'

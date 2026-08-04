@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccessIndexRouteImport } from './routes/access/index'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as UserIndexRouteImport } from './routes/user/index'
 import { Route as UserUser_manajementRouteImport } from './routes/user/user_manajement'
 import { Route as AccessAccess_detailIndexRouteImport } from './routes/access/access_detail/index'
@@ -25,6 +27,16 @@ const IndexRoute = IndexRouteImport.update({
 const AccessIndexRoute = AccessIndexRouteImport.update({
   id: '/access/',
   path: '/access/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserIndexRoute = UserIndexRouteImport.update({
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/user/user_manajement': typeof UserUser_manajementRoute
   '/access/': typeof AccessIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/login/': typeof LoginIndexRoute
   '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/access/access_detail/': typeof AccessAccess_detailIndexRoute
@@ -68,6 +82,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/user/user_manajement': typeof UserUser_manajementRoute
   '/access': typeof AccessIndexRoute
+  '/dashboard': typeof DashboardIndexRoute
+  '/login': typeof LoginIndexRoute
   '/user': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/access/access_detail': typeof AccessAccess_detailIndexRoute
@@ -78,6 +94,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/user/user_manajement': typeof UserUser_manajementRoute
   '/access/': typeof AccessIndexRoute
+  '/dashboard/': typeof DashboardIndexRoute
+  '/login/': typeof LoginIndexRoute
   '/user/': typeof UserIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/access/access_detail/': typeof AccessAccess_detailIndexRoute
@@ -89,6 +107,8 @@ export interface FileRouteTypes {
     | '/'
     | '/user/user_manajement'
     | '/access/'
+    | '/dashboard/'
+    | '/login/'
     | '/user/'
     | '/api/auth/$'
     | '/access/access_detail/'
@@ -98,6 +118,8 @@ export interface FileRouteTypes {
     | '/'
     | '/user/user_manajement'
     | '/access'
+    | '/dashboard'
+    | '/login'
     | '/user'
     | '/api/auth/$'
     | '/access/access_detail'
@@ -107,6 +129,8 @@ export interface FileRouteTypes {
     | '/'
     | '/user/user_manajement'
     | '/access/'
+    | '/dashboard/'
+    | '/login/'
     | '/user/'
     | '/api/auth/$'
     | '/access/access_detail/'
@@ -117,6 +141,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UserUser_manajementRoute: typeof UserUser_manajementRoute
   AccessIndexRoute: typeof AccessIndexRoute
+  DashboardIndexRoute: typeof DashboardIndexRoute
+  LoginIndexRoute: typeof LoginIndexRoute
   UserIndexRoute: typeof UserIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   AccessAccess_detailIndexRoute: typeof AccessAccess_detailIndexRoute
@@ -137,6 +163,20 @@ declare module '@tanstack/react-router' {
       path: '/access'
       fullPath: '/access/'
       preLoaderRoute: typeof AccessIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/dashboard'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login/': {
+      id: '/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user/': {
@@ -181,6 +221,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UserUser_manajementRoute: UserUser_manajementRoute,
   AccessIndexRoute: AccessIndexRoute,
+  DashboardIndexRoute: DashboardIndexRoute,
+  LoginIndexRoute: LoginIndexRoute,
   UserIndexRoute: UserIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   AccessAccess_detailIndexRoute: AccessAccess_detailIndexRoute,
